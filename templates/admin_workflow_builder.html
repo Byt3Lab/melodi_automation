@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="/static/melodi_automation/css/workflow_canvas.css">
 
-<div class="container-fluid py-3 px-4">
+<div class="container-fluid py-3 px-2 px-md-4">
   <!-- Topbar Header -->
   <form method="POST" action="/admin/melodi_automation/builder{% if is_edit %}?id={{ workflow.id }}{% endif %}" id="workflowForm">
     <input type="hidden" name="nodes_json" id="nodesJsonInput" value="">
@@ -9,14 +9,14 @@
     <input type="hidden" name="trigger_type" id="wfTriggerTypeInput" value="{{ workflow.trigger_type if workflow else 'event' }}">
     <input type="hidden" name="trigger" id="wfTriggerInput" value="{{ workflow.trigger if workflow else 'commerce.order.created' }}">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3 bg-white p-3 rounded-3 shadow-sm border">
-      <div class="d-flex align-items-center gap-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3 p-3 rounded-3 shadow-sm border" style="background: var(--ds-color-surface, #fff);">
+      <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 flex-grow-1" style="min-width: 0;">
         <a href="/admin/melodi_automation" class="btn btn-outline-secondary btn-sm" title="{{ t('builder.btn_quit', 'Quitter') }}">
           <img src="/static_base_icons?name=arrow_back&size=14" style="vertical-align:-2px"> {{ t('builder.btn_quit', 'Quitter') }}
         </a>
-        <div>
-          <div class="d-flex align-items-center gap-2">
-            <input type="text" name="name" class="form-control form-control-sm fw-bold border-0 bg-light px-2" style="font-size: 1.1rem; width: 320px;" required placeholder="{{ t('builder.workflow_name_placeholder', 'Nom du Workflow...') }}" value="{{ workflow.name if workflow else 'Nouveau Workflow' }}">
+        <div class="flex-grow-1" style="min-width: 0;">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="text" name="name" class="form-control form-control-sm fw-bold border-0 bg-light px-2" style="font-size: 1.1rem; width: 100%; max-width: 320px;" required placeholder="{{ t('builder.workflow_name_placeholder', 'Nom du Workflow...') }}" value="{{ workflow.name if workflow else 'Nouveau Workflow' }}">
             {% if is_edit %}
             <span class="badge bg-secondary font-monospace">v{{ workflow.version }}</span>
             {% endif %}
@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <div class="form-check form-switch me-2 mb-0">
           <input class="form-check-input" type="checkbox" name="active" value="true" id="wfActiveSwitch" {% if (workflow and workflow.active) or not is_edit %}checked{% endif %}>
           <label class="form-check-label small fw-semibold" for="wfActiveSwitch">{{ t('builder.status_active', 'Actif') }}</label>
@@ -108,7 +108,7 @@
     <!-- Slide-over Node Inspector Drawer -->
     <div class="node-inspector-drawer" id="nodeInspectorDrawer">
       <div class="node-inspector-header">
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
           <div id="inspectorNodeIcon" class="graph-node-icon" style="width: 28px; height: 28px; font-size: 12px; background: #4f46e5;">
             <img src="/static_base_icons?name=view_in_ar&fill=white&size=16">
           </div>
@@ -154,7 +154,7 @@
           </button>
         </div>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
           <button type="button" class="btn btn-primary btn-sm py-1 px-3 d-flex align-items-center gap-1 shadow-sm" onclick="canvas.runGraphSimulation()" title="{{ t('builder.btn_simulate', 'Exécuter la simulation du graphe en mémoire') }}">
             <img src="/static_base_icons?name=play_arrow&fill=white&size=12" style="vertical-align:-2px">
             <span>{{ t('builder.btn_simulate', 'Simuler le Graphe') }}</span>
@@ -182,7 +182,7 @@
               {{ t('automation.n_ud_inspecte', 'Nœud inspecté :') }} <span class="badge bg-primary-subtle text-primary font-monospace" id="debugIoSelectedNodeName">{{ t('automation.aucun_n_ud_selectionne', 'Aucun nœud sélectionné') }}</span>
               <span id="debugIoStatusBadge"></span>
             </span>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
               <!-- Bascule Vue Cartes/Tableau vs JSON brut -->
               <div class="btn-group btn-group-sm" role="group">
                 <button type="button" class="btn btn-outline-secondary py-0 px-2 active" id="btnDebugViewStructured" onclick="canvas.toggleDebugIoView('structured')" style="font-size: 10px;">{{ t('automation.cartes_variables', 'Cartes / Variables') }}</button>
@@ -863,7 +863,7 @@
           <div class="small fw-semibold text-dark mb-1">{{ t('automation.nom_du_fichier', 'Nom du fichier :') }}</div>
           <code id="exportModalFilename" class="d-block text-truncate">{{ t('automation.workflow_json', 'workflow.json') }}</code>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
           <a id="exportModalDownloadBtn" href="#" class="btn btn-sm btn-success flex-grow-1 d-flex align-items-center justify-content-center gap-1" download>
             <img src="/static_base_icons?name=download&fill=white" style="width:16px;height:16px;">
             <span>{{ t('automation.telecharger_a_nouveau', 'Télécharger à nouveau') }}</span>
