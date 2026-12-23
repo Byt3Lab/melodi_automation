@@ -87,7 +87,9 @@ class MelodiAutomationModule(ApplicationModule):
         except Exception as e:
             print(f"[MELODI Automation] Erreur lors du chargement des tables: {e}")
 
-        # 2. Initialisation du service d'automatisation
+        # 2. Initialisation du service d'automatisation & enregistrement des tâches TaskManager
+        from .tasks import register_automation_tasks
+        register_automation_tasks(self)
         self.automation_service = AutomationService(self.app)
 
         # 3. Enregistrement des routes Web Admin

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.automation_models import WorkflowModel
 from ..repositories.workflow_repository import WorkflowRepository
 from .execution_engine import ExecutionEngine
-from .executor_interface import AutomationExecutor, AsyncInternalExecutor
+from .executor_interface import AutomationExecutor, AsyncInternalExecutor, TaskManagerExecutor
 
 
 class AutomationService:
@@ -16,7 +16,7 @@ class AutomationService:
 
     def __init__(self, app: Any, executor: Optional[AutomationExecutor] = None):
         self.app = app
-        self.executor = executor or AsyncInternalExecutor()
+        self.executor = executor or TaskManagerExecutor()
         self._subscribed_events: Dict[str, Any] = {}
 
     def get_session(self) -> AsyncSession:

@@ -388,11 +388,26 @@ class CallWorkflowNode(BaseNode):
                 }
                 return NodeExecutionResult(output_data=output, active_ports=["error"])
         else:
-            import asyncio
-            asyncio.create_task(ExecutionEngine.execute(target_workflow, sub_context, app))
+            task_id = None
+            task_manager = getattr(app, "task_manager", None) if app is not None else None
+            if task_manager is not None and hasattr(task_manager, "dispatch"):
+                import json
+                try:
+                    safe_sub_ctx = json.loads(json.dumps(sub_context, default=str))
+                    task_id = await task_manager.dispatch(
+                        "melodi_automation.execute_workflow",
+                        workflow_id=str(target_wf_id),
+                        context=safe_sub_ctx,
+                    )
+                except Exception:
+                    task_id = None
+            if task_id is None:
+                import asyncio
+                asyncio.create_task(ExecutionEngine.execute(target_workflow, sub_context, app))
             output = {
                 "sub_workflow_id": target_wf_id,
                 "status": "triggered_async",
+                "task_id": task_id,
             }
             return NodeExecutionResult(output_data=output, active_ports=["main"])
 
