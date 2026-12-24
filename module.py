@@ -23,15 +23,33 @@ class MelodiAutomationModule(ApplicationModule):
 
     async def run_dev_migrations(self):
         """Création automatique des tables de l'Automation Engine et mise à jour progressive du schéma."""
+        from .config import AutomationTables
+
+        # Créer d'abord les tables parentes, puis partitionner EXECUTION_LOGS sur PostgreSQL
         await self.app.db.create_all([
             WorkflowModel,
             WorkflowVersionModel,
             ExecutionModel,
-            ExecutionLogModel,
         ])
+        if getattr(self.app, "db", None) is not None and self.app.db.is_postgresql():
+            import importlib
+            from core.db.partitioning import ensure_partitioned_table_pg
+            mig_mod = importlib.import_module(
+                "modules.melodi_automation.migrations.001_partition_execution_logs"
+            )
+            async with self.app.db.get_session() as session:
+                await ensure_partitioned_table_pg(
+                    session,
+                    AutomationTables.EXECUTION_LOGS,
+                    mig_mod.build_execution_logs_pg_ddl(),
+                    serial_column="id",
+                    index_sqls=mig_mod.EXECUTION_LOGS_PG_INDEXES,
+                )
+                await session.commit()
+
+        await self.app.db.create_all([ExecutionLogModel])
         # Mise à jour progressive du schéma (migration id INTEGER -> VARCHAR(36), trigger_type, webhook_token)
         from sqlalchemy import text
-        from .config import AutomationTables
 
         async with self.app.db.get_session() as session:
             try:
@@ -91,6 +109,22 @@ class MelodiAutomationModule(ApplicationModule):
         from .tasks import register_automation_tasks
         register_automation_tasks(self)
         self.automation_service = AutomationService(self.app)
+
+        # Déclaration dans PartitionManager (mensuel, rétention 6 mois en detach)
+        try:
+            from .config import AutomationTables
+            self.register_partitioned_table(
+                table_name=AutomationTables.EXECUTION_LOGS,
+                column="started_at",
+                interval="monthly",
+                precreate=3,
+                create_default=True,
+                retention_periods=6,
+                retention_action="detach",
+                description="Traces d'exécution des nœuds Automation Engine",
+            )
+        except Exception:
+            pass
 
         # 3. Enregistrement des routes Web Admin
         self.admin_router.add_route("", AutomationWebController.admin_workflows, methods=["GET", "POST"])
