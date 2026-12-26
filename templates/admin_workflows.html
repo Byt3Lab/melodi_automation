@@ -116,7 +116,7 @@
             <th class="text-end pe-3">{{ t('workflows.col_actions', 'Actions') }}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="automationWorkflowsTbody">
           {% for wf in workflows %}
           <tr>
             <td class="ps-3">
@@ -184,7 +184,7 @@
             </td>
           </tr>
           {% else %}
-          <tr>
+          <tr data-ds-pagination-ignore>
             <td colspan="6" class="text-center py-5 text-muted">
               <div class="mb-2"><i class="fas fa-project-diagram fa-2x text-secondary"></i></div>
               <div class="fw-semibold">{{ t('workflows.empty_title', 'Aucun workflow trouvé') }}</div>
@@ -197,6 +197,9 @@
           {% endfor %}
         </tbody>
       </table>
+    </div>
+    <div class="px-3 pb-3">
+      <ds-pagination target="#automationWorkflowsTbody" per-page="20"></ds-pagination>
     </div>
   </div>
 </div>

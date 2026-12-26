@@ -317,31 +317,34 @@ class HttpRequestNode(BaseNode):
             if not media_id:
                 raise ValueError("Identifiant 'media_id' manquant pour la pièce jointe.")
 
-            media = None
-            if app and hasattr(app, "db"):
+            media: dict[str, Any] | None = None
+            if app and getattr(app, "hook_manager", None) and hasattr(app.hook_manager, "action"):
                 try:
-                    async with app.db.get_session() as session:
-                        from core.orm import select
-                        from modules.melodi_media.models.media_model import MediaModel
-                        stmt = select(MediaModel).where(MediaModel.media_id == media_id)
-                        res = await session.execute(stmt)
-                        media = res.scalar_one_or_none()
+                    res = await app.hook_manager.action.execute(
+                        "melodi_media", "media.get", {"media_id": media_id}
+                    )
+                    if isinstance(res, dict):
+                        media = res
                 except Exception:
                     media = None
 
             if not media:
                 raise ValueError(f"Média introuvable en base pour media_id='{media_id}'")
 
-            filename = custom_filename or media.filename or f"media_{media_id}"
+            media_filename = media.get("filename") or ""
+            media_mime = media.get("mime_type") or ""
+            media_path_dir = media.get("path_dir") or ""
+
+            filename = custom_filename or media_filename or f"media_{media_id}"
             if not content_type:
-                content_type = media.mime_type or mimetypes.guess_type(filename)[0] or "application/octet-stream"
+                content_type = media_mime or mimetypes.guess_type(filename)[0] or "application/octet-stream"
 
             file_bytes = None
             # Tentative de lecture via Storage
             try:
                 from core.file_management.storage import Storage
                 storage = Storage(app)
-                res_read = storage.read(media.filename, media.path_dir or "")
+                res_read = storage.read(media_filename, media_path_dir)
                 if inspect.isawaitable(res_read):
                     file_bytes = await res_read
                 else:

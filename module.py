@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger("melodi_automation.module")
 from typing import Any
 from core.module import ApplicationModule, Permission
 from .models.automation_models import WorkflowModel, WorkflowVersionModel, ExecutionModel, ExecutionLogModel
@@ -94,7 +97,7 @@ class MelodiAutomationModule(ApplicationModule):
                 await session.commit()
             except Exception as e:
                 await session.rollback()
-                print(f"[MELODI Automation] Avertissement migration schéma: {e}")
+                logger.warning(f"[MELODI Automation] Avertissement migration schéma: {e}")
 
     async def load(self):
         self.permissions = self._get_permissions()
@@ -103,7 +106,7 @@ class MelodiAutomationModule(ApplicationModule):
         try:
             await self.run_dev_migrations()
         except Exception as e:
-            print(f"[MELODI Automation] Erreur lors du chargement des tables: {e}")
+            logger.warning(f"[MELODI Automation] Erreur lors du chargement des tables: {e}")
 
         # 2. Initialisation du service d'automatisation & enregistrement des tâches TaskManager
         from .tasks import register_automation_tasks
@@ -195,7 +198,7 @@ class MelodiAutomationModule(ApplicationModule):
         try:
             await self.automation_service.register_all_active_triggers()
         except Exception as e:
-            print(f"[melodi_automation] Avertissement lors de l'enregistrement des triggers actifs : {e}")
+            logger.warning(f"[melodi_automation] Avertissement lors de l'enregistrement des triggers actifs : {e}")
 
     def _register_actions(self):
         self.add_action("test_workflow", self.action_test_workflow)

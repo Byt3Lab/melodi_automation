@@ -99,7 +99,7 @@
         </span>
       </div>
 
-      <nav class="execution-list">
+      <nav class="execution-list" id="automationExecutionsList">
         {% for ex in executions %}
         <a href="/admin/melodi_automation/executions?id={{ ex.id }}{% if current_status and current_status != 'all' %}&status={{ current_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
            class="execution-item {% if selected_execution and selected_execution.id == ex.id %}is-selected{% endif %}">
@@ -124,13 +124,16 @@
           </div>
         </a>
         {% else %}
-        <div class="text-center py-5 px-3 text-muted">
+        <div class="text-center py-5 px-3 text-muted" data-ds-pagination-ignore>
           <i class="fas fa-inbox fa-2x mb-2 text-secondary opacity-50"></i>
           <p class="small fw-bold mb-1 text-dark">{{ t('executions.empty_title', 'Aucune exécution trouvée') }}</p>
           <p class="x-small text-muted mb-0">{{ t('executions.empty_desc', 'Aucun enregistrement ne correspond aux critères de filtre.') }}</p>
         </div>
         {% endfor %}
       </nav>
+      <div class="px-2 py-2 border-top">
+        <ds-pagination target="#automationExecutionsList" per-page="20" compact></ds-pagination>
+      </div>
     </aside>
 
     <!-- Panneau de Droite : Détail & Trace par Nœud -->
