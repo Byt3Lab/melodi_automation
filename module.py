@@ -2,7 +2,7 @@ import logging
 
 logger = logging.getLogger("melodi_automation.module")
 from typing import Any
-from core.module import ApplicationModule, Permission
+from core.module import ApplicationModule, Perm
 from .models.automation_models import WorkflowModel, WorkflowVersionModel, ExecutionModel, ExecutionLogModel
 from .services.automation_service import AutomationService
 from .controllers.api import AutomationAPIController
@@ -14,15 +14,14 @@ class MelodiAutomationModule(ApplicationModule):
         super().__init__(name="MELODI Automation Engine", router_name="melodi_automation")
         self.automation_service = None
 
-    def _get_permissions(self):
-        return [
-            Permission(self, "automation:read", "Consulter les workflows d'automatisation"),
-            Permission(self, "automation:create", "Créer des workflows d'automatisation"),
-            Permission(self, "automation:update", "Modifier les workflows existants"),
-            Permission(self, "automation:delete", "Supprimer des workflows"),
-            Permission(self, "automation:execute", "Tester et exécuter manuellement des workflows"),
-            Permission(self, "automation:executions_read", "Consulter les journaux et traces d'exécution"),
-        ]
+    permissions = [
+        Perm("automation:read", "Consulter les workflows d'automatisation"),
+        Perm("automation:create", "Créer des workflows d'automatisation"),
+        Perm("automation:update", "Modifier les workflows existants"),
+        Perm("automation:delete", "Supprimer des workflows"),
+        Perm("automation:execute", "Tester et exécuter manuellement des workflows"),
+        Perm("automation:executions_read", "Consulter les journaux et traces d'exécution"),
+    ]
 
     async def run_dev_migrations(self):
         """Création automatique des tables de l'Automation Engine et mise à jour progressive du schéma."""
@@ -100,7 +99,6 @@ class MelodiAutomationModule(ApplicationModule):
                 logger.warning(f"[MELODI Automation] Avertissement migration schéma: {e}")
 
     async def load(self):
-        self.permissions = self._get_permissions()
 
         # 1. Migrations des modèles et colonnes de l'Automation Engine
         try:

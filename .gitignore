@@ -230,3 +230,13 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Compiled frontend assets (generated from .ts / .scss)
+static/**/*.js
+static/**/*.css
+!static/**/libs/**
+!static/**/lib/**
+!static/**/vendor/**
+!static/**/vendors/**
+!static/css/workflow_canvas.css
+!static/css/executions.css
